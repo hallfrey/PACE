@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PACE - Daily Planning for POTS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #E8F4F8 0%, #F0F9FF 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2C3E50;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .header-title h1 {
+            font-size: 42px;
+            font-weight: 700;
+            color: #2C3E50;
+        }
+
+        .header-subtitle {
+            font-size: 18px;
+            color: #5A6C7D;
+            margin-bottom: 8px;
+        }
+
+        .header-description {
+            font-size: 14px;
+            color: #7A8C9D;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* API Key Section */
+        .api-key-section {
+            background: #FFF9F0;
+            border: 2px solid #F5A623;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .api-key-section h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #2C3E50;
+        }
+
+        .api-key-section p {
+            font-size: 13px;
+            color: #5A6C7D;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .api-key-input-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .api-key-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #F5A623;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: monospace;
+        }
+
+        .api-key-status {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .api-key-status.saved {
+            background: #E8F5E9;
+            color: #27AE60;
+        }
+
+        .api-key-status.missing {
+            background: #FFE5E5;
+            color: #E74C3C;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 480px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Form Panel */
+        .form-panel {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2C3E50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #34495E;
+            margin-bottom: 8px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E8F4F8;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #4A90E2;
+        }
+
+        .form-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        /* Sleep Slider */
+        .sleep-slider-container {
+            margin-bottom: 8px;
+        }
+
+        .sleep-slider-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .sleep-slider {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .sleep-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4A90E2;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .sleep-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4A90E2;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .sleep-value {
+            min-width: 80px;
+            padding: 8px 16px;
+            background: #F8FBFD;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .sleep-feedback {
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        /* Button Group */
+        .button-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #E8F4F8;
+            background: white;
+            color: #7A8C9D;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: capitalize;
+        }
+
+        .btn.active {
+            border-color: #4A90E2;
+            background: #E8F4F8;
+            color: #4A90E2;
+        }
+
+        .btn-energy.active.low {
+            border-color: #E74C3C;
+            background: #FFE5E5;
+            color: #E74C3C;
+        }
+
+        .btn-energy.active.moderate {
+            border-color: #F39C12;
+            background: #FFF3E0;
+            color: #F39C12;
+        }
+
+        .btn-energy.active.high {
+            border-color: #27AE60;
+            background: #E8F5E9;
+            color: #27AE60;
+        }
+
+        /* Hydration Section */
+        .hydration-card {
+            background: #F0F9FF;
+            border-radius: 12px;
+            padding: 16px;
+            border: 2px solid #D5E8F3;
+            margin-bottom: 20px;
+        }
+
+        .hydration-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2C3E50;
+            margin-bottom: 16px;
+        }
+
+        .deficit-display {
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .deficit-display.critical {
+            background: #FFE5E5;
+            color: #E74C3C;
+        }
+
+        .deficit-display.warning {
+            background: #FFF3E0;
+            color: #F39C12;
+        }
+
+        .deficit-display.good {
+            background: #E8F5E9;
+            color: #27AE60;
+        }
+
+        /* Task List */
+        .task-item {
+            background: #F8FBFD;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 1px solid #E8F4F8;
+        }
+
+        .task-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .task-row input[type="time"] {
+            width: 120px;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #D5E8F3;
+            font-size: 14px;
+        }
+
+        .task-row input[type="text"] {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #D5E8F3;
+            font-size: 14px;
+        }
+
+        .task-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .task-controls input[type="number"] {
+            width: 80px;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #D5E8F3;
+            font-size: 14px;
+        }
+
+        .task-controls select {
+            flex: 1;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #D5E8F3;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-remove {
+            padding: 8px;
+            background: #FFE5E5;
+            border: none;
+            border-radius: 6px;
+            color: #E74C3C;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-add-task {
+            width: 100%;
+            padding: 12px;
+            background: white;
+            border: 2px dashed #4A90E2;
+            border-radius: 8px;
+            color: #4A90E2;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Generate Button */
+        .btn-generate {
+            width: 100%;
+            padding: 16px;
+            background: #4A90E2;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+            transition: all 0.3s;
+        }
+
+        .btn-generate:hover:not(:disabled) {
+            background: #3A7BC8;
+            transform: translateY(-1px);
+        }
+
+        .btn-generate:disabled {
+            background: #95A5A6;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Output Panel */
+        .output-panel {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .placeholder {
+            text-align: center;
+            padding: 60px 20px;
+            color: #95A5A6;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #E8F4F8;
+            border-top-color: #4A90E2;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .output-content {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: #4A90E2;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #5A6C7D;
+            border: 2px solid #E8F4F8;
+        }
+
+        /* Footer */
+        .footer {
+            max-width: 1400px;
+            margin: 40px auto 0;
+            padding: 24px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 12px;
+            font-size: 13px;
+            color: #7A8C9D;
+            text-align: center;
+        }
+
+        .footer p {
+            margin-bottom: 8px;
+        }
+
+        .footer a {
+            color: #4A90E2;
+            text-decoration: none;
+        }
+
+        /* Helper Text */
+        .helper-text {
+            font-size: 12px;
+            color: #95A5A6;
+            margin-top: 4px;
+        }
+
+        .char-count {
+            font-size: 12px;
+            color: #95A5A6;
+            text-align: right;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">
+                <h1>❤️ PACE</h1>
+            </div>
+            <p class="header-subtitle">Plan with care, work sustainably</p>
+            <p class="header-description">Personalized daily planning for professionals with POTS</p>
+        </div>
+
+        <!-- API Key Section -->
+        <div class="api-key-section">
+            <h3>🔑 API Key Setup (One-time)</h3>
+            <p>To generate personalized plans, you'll need your own Anthropic API key. This is stored only in your browser and never sent anywhere except directly to Anthropic's API.</p>
+            <p><strong>Get your free API key:</strong> Visit <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → Create account → Get API key (first $5 free, then ~$0.05 per plan)</p>
+            <div class="api-key-input-group">
+                <input 
+                    type="password" 
+                    id="apiKey" 
+                    class="api-key-input" 
+                    placeholder="sk-ant-api03-..."
+                    autocomplete="off"
+                >
+                <span id="apiKeyStatus" class="api-key-status missing">Not Set</span>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- Form Panel -->
+            <div class="form-panel">
+                <h2 class="section-title">💙 How are you feeling today?</h2>
+
+                <!-- Sleep Hours -->
+                <div class="form-group">
+                    <label class="form-label">🌙 How many hours did you sleep last night?</label>
+                    <div class="sleep-slider-container">
+                        <div class="sleep-slider-row">
+                            <input 
+                                type="range" 
+                                id="hoursSlept" 
+                                class="sleep-slider" 
+                                min="0" 
+                                max="12" 
+                                step="0.5" 
+                                value="6.5"
+                            >
+                            <div id="sleepValue" class="sleep-value">6.5h</div>
+                        </div>
+                        <div id="sleepFeedback" class="sleep-feedback"></div>
+                    </div>
+                </div>
+
+                <!-- Sleep Quality -->
+                <div class="form-group">
+                    <label class="form-label">Sleep Quality (optional)</label>
+                    <div class="button-group">
+                        <button class="btn" data-quality="poor">Poor</button>
+                        <button class="btn active" data-quality="fair">Fair</button>
+                        <button class="btn" data-quality="good">Good</button>
+                    </div>
+                    <p class="helper-text">7 hours of restful sleep ≠ 7 hours of restless sleep</p>
+                </div>
+
+                <!-- Energy Level -->
+                <div class="form-group">
+                    <label class="form-label">🔋 Current Energy Level</label>
+                    <div class="button-group">
+                        <button class="btn btn-energy low" data-energy="low">Low</button>
+                        <button class="btn btn-energy moderate active" data-energy="moderate">Moderate</button>
+                        <button class="btn btn-energy high" data-energy="high">High</button>
+                    </div>
+                </div>
+
+                <!-- Symptoms -->
+                <div class="form-group">
+                    <label class="form-label">⚠️ Current Symptoms (optional)</label>
+                    <textarea 
+                        id="symptoms" 
+                        class="form-textarea" 
+                        placeholder="e.g., brain fog, dizziness, heart rate issues"
+                        maxlength="500"
+                    ></textarea>
+                    <div class="char-count"><span id="symptomsCount">0</span>/500</div>
+                </div>
+
+                <!-- Hydration Section -->
+                <div class="hydration-card">
+                    <h3>💧 Hydration Tracking</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Your daily hydration target</label>
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <input 
+                                type="number" 
+                                id="hydrationTarget" 
+                                class="form-input" 
+                                min="60" 
+                                max="150" 
+                                step="5" 
+                                value="80"
+                            >
+                            <span style="font-size: 14px; color: #5A6C7D; font-weight: 500;">oz/day</span>
+                        </div>
+                        <p class="helper-text">Most people with POTS aim for 80-100 oz. Ask your doctor if unsure.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">How much water did you drink yesterday?</label>
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <input 
+                                type="number" 
+                                id="waterYesterday" 
+                                class="form-input" 
+                                min="0" 
+                                max="200" 
+                                step="5" 
+                                value="55"
+                            >
+                            <span style="font-size: 14px; color: #5A6C7D; font-weight: 500;">oz</span>
+                        </div>
+                        <div id="deficitDisplay" class="deficit-display"></div>
+                    </div>
+                </div>
+
+                <h2 class="section-title" style="margin-top: 32px;">📅 Today's Schedule</h2>
+                
+                <div id="taskList"></div>
+
+                <button class="btn-add-task" onclick="addTask()">+ Add Task</button>
+
+                <button class="btn-generate" id="generateBtn" onclick="generatePlan()" style="margin-top: 24px;">
+                    ✨ Generate My PACE Plan
+                </button>
+            </div>
+
+            <!-- Output Panel -->
+            <div class="output-panel" id="outputPanel">
+                <div class="placeholder">
+                    <p style="font-size: 18px; margin-bottom: 12px;">📋</p>
+                    <p>Fill out the form and click Generate to see your personalized plan</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>Disclaimer:</strong> PACE provides supportive planning suggestions based on publicly available POTS management strategies from reputable organizations like Dysautonomia International, Cleveland Clinic, and Mayo Clinic. This is not medical advice. Always consult your healthcare provider.</p>
+            <p>Resources: <a href="https://www.dysautonomiainternational.org" target="_blank">Dysautonomia International</a> • <a href="https://my.clevelandclinic.org/health/diseases/16560-postural-orthostatic-tachycardia-syndrome-pots" target="_blank">Cleveland Clinic</a></p>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let state = {
+            hoursSlept: 6.5,
+            sleepQuality: 'fair',
+            energyLevel: 'moderate',
+            symptoms: '',
+            hydrationTarget: 80,
+            waterYesterday: 55,
+            tasks: [
+                { id: Date.now(), time: '09:00', name: '', duration: 60, demand: 'moderate' }
+            ]
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAPIKey();
+            updateSleepDisplay();
+            updateDeficitDisplay();
+            renderTasks();
+            
+            // Event listeners
+            document.getElementById('apiKey').addEventListener('input', saveAPIKey);
+            document.getElementById('hoursSlept').addEventListener('input', (e) => {
+                state.hoursSlept = parseFloat(e.target.value);
+                updateSleepDisplay();
+            });
+            
+            document.querySelectorAll('[data-quality]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('[data-quality]').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    state.sleepQuality = e.target.dataset.quality;
+                });
+            });
+            
+            document.querySelectorAll('[data-energy]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('[data-energy]').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    state.energyLevel = e.target.dataset.energy;
+                });
+            });
+            
+            document.getElementById('symptoms').addEventListener('input', (e) => {
+                state.symptoms = e.target.value;
+                document.getElementById('symptomsCount').textContent = e.target.value.length;
+            });
+            
+            document.getElementById('hydrationTarget').addEventListener('input', (e) => {
+                state.hydrationTarget = parseInt(e.target.value) || 80;
+                updateDeficitDisplay();
+            });
+            
+            document.getElementById('waterYesterday').addEventListener('input', (e) => {
+                state.waterYesterday = parseInt(e.target.value) || 0;
+                updateDeficitDisplay();
+            });
+        });
+
+        // API Key Management
+        function saveAPIKey() {
+            const key = document.getElementById('apiKey').value.trim();
+            if (key) {
+                localStorage.setItem('anthropicAPIKey', key);
+                document.getElementById('apiKeyStatus').textContent = '✓ Saved';
+                document.getElementById('apiKeyStatus').className = 'api-key-status saved';
+            } else {
+                localStorage.removeItem('anthropicAPIKey');
+                document.getElementById('apiKeyStatus').textContent = 'Not Set';
+                document.getElementById('apiKeyStatus').className = 'api-key-status missing';
+            }
+        }
+
+        function loadAPIKey() {
+            const key = localStorage.getItem('anthropicAPIKey');
+            if (key) {
+                document.getElementById('apiKey').value = key;
+                document.getElementById('apiKeyStatus').textContent = '✓ Saved';
+                document.getElementById('apiKeyStatus').className = 'api-key-status saved';
+            }
+        }
+
+        // Sleep Display
+        function updateSleepDisplay() {
+            const hours = state.hoursSlept;
+            const slider = document.getElementById('hoursSlept');
+            const valueDisplay = document.getElementById('sleepValue');
+            const feedback = document.getElementById('sleepFeedback');
+            
+            valueDisplay.textContent = hours + 'h';
+            
+            // Color coding
+            let color, feedbackText;
+            if (hours < 5) {
+                color = '#E74C3C';
+                feedbackText = '⚠️ Severe sleep deficit - expect limited capacity';
+            } else if (hours < 6) {
+                color = '#E74C3C';
+                feedbackText = '⚠️ Significant sleep debt - pace carefully';
+            } else if (hours < 7) {
+                color = '#F39C12';
+                feedbackText = '⚡ Below optimal - build in extra rest';
+            } else if (hours < 8) {
+                color = '#F39C12';
+                feedbackText = '✓ Decent sleep - sustainable pacing needed';
+            } else {
+                color = '#7ED321';
+                feedbackText = '✓ Well-rested - make the most of it!';
+            }
+            
+            slider.style.background = color;
+            valueDisplay.style.color = color;
+            feedback.textContent = feedbackText;
+            feedback.style.color = color;
+        }
+
+        // Deficit Display
+        function updateDeficitDisplay() {
+            const deficit = state.hydrationTarget - state.waterYesterday;
+            const display = document.getElementById('deficitDisplay');
+            
+            if (deficit > 15) {
+                display.className = 'deficit-display critical';
+                display.textContent = `⚠️ ${deficit} oz below target - priority hydration today`;
+            } else if (deficit > 0) {
+                display.className = 'deficit-display warning';
+                display.textContent = `⚡ ${deficit} oz short - catch up gradually`;
+            } else {
+                display.className = 'deficit-display good';
+                display.textContent = `✓ On track! Maintain ${state.hydrationTarget} oz today`;
+            }
+        }
+
+        // Task Management
+        function renderTasks() {
+            const container = document.getElementById('taskList');
+            container.innerHTML = state.tasks.map((task, index) => `
+                <div class="task-item">
+                    <div class="task-row">
+                        <input type="time" value="${task.time}" onchange="updateTask(${index}, 'time', this.value)">
+                        <input type="text" value="${task.name}" placeholder="Task name" onchange="updateTask(${index}, 'name', this.value)">
+                    </div>
+                    <div class="task-controls">
+                        <input type="number" value="${task.duration}" min="15" step="15" onchange="updateTask(${index}, 'duration', this.value)">
+                        <span style="font-size: 13px; color: #7A8C9D;">min</span>
+                        <select onchange="updateTask(${index}, 'demand', this.value)">
+                            <option value="light" ${task.demand === 'light' ? 'selected' : ''}>Light demand</option>
+                            <option value="moderate" ${task.demand === 'moderate' ? 'selected' : ''}>Moderate demand</option>
+                            <option value="high" ${task.demand === 'high' ? 'selected' : ''}>High demand</option>
+                        </select>
+                        ${state.tasks.length > 1 ? `<button class="btn-remove" onclick="removeTask(${index})">×</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addTask() {
+            state.tasks.push({
+                id: Date.now(),
+                time: '12:00',
+                name: '',
+                duration: 60,
+                demand: 'moderate'
+            });
+            renderTasks();
+        }
+
+        function removeTask(index) {
+            state.tasks.splice(index, 1);
+            renderTasks();
+        }
+
+        function updateTask(index, field, value) {
+            if (field === 'duration') {
+                state.tasks[index][field] = parseInt(value) || 60;
+            } else {
+                state.tasks[index][field] = value;
+            }
+        }
+
+        // Generate Plan
+        async function generatePlan() {
+            const apiKey = localStorage.getItem('anthropicAPIKey');
+            if (!apiKey) {
+                alert('Please enter your Anthropic API key first!');
+                return;
+            }
+
+            const hasTaskNames = state.tasks.some(t => t.name.trim());
+            if (!hasTaskNames) {
+                alert('Please add at least one task with a name!');
+                return;
+            }
+
+            const outputPanel = document.getElementById('outputPanel');
+            const generateBtn = document.getElementById('generateBtn');
+            
+            // Show loading
+            outputPanel.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p style="font-size: 18px; color: #5A6C7D; font-weight: 500;">Analyzing your capacity...</p>
+                    <p style="font-size: 14px; color: #95A5A6;">Creating your personalized PACE plan</p>
+                </div>
+            `;
+            generateBtn.disabled = true;
+
+            try {
+                // Build prompt
+                const sleepDeficit = 8 - state.hoursSlept;
+                const hydrationDeficit = state.hydrationTarget - state.waterYesterday;
+                const todayHydrationGoal = state.hydrationTarget + Math.floor(Math.max(0, hydrationDeficit) * 0.5);
+
+                const userPrompt = `Please create a PACE plan for today.
+
+Health Check-In:
+- Hours slept: ${state.hoursSlept} (optimal is 8 hours)
+- Sleep quality: ${state.sleepQuality}
+- Sleep deficit: ${sleepDeficit.toFixed(1)} hours
+- Energy level: ${state.energyLevel}
+- Symptoms: ${state.symptoms || 'none mentioned'}
+- Hydration target: ${state.hydrationTarget} oz/day
+- Water yesterday: ${state.waterYesterday} oz
+- Hydration deficit: ${hydrationDeficit} oz
+- Today's hydration goal: ${todayHydrationGoal} oz
+
+Today's Schedule:
+${state.tasks.map(t => `- ${t.time}: ${t.name} (${t.duration} min, ${t.demand} demand)`).join('\n')}
+
+Please generate an optimized schedule with:
+- Specific hydration reminders (with oz amounts)
+- Rest breaks before demanding tasks
+- Meal timing suggestions
+- Gentle explanations for each recommendation
+- A summary of today's capacity
+- Insights about sleep debt and hydration deficit`;
+
+                const systemPrompt = `You are a supportive, non-medical planning assistant for business professionals with POTS (Postural Orthostatic Tachycardia Syndrome).
+
+Generate a personalized daily plan that supports pacing, energy management, hydration, nutrition timing, and rest based on doctor-recommended POTS management strategies from Dysautonomia International, Cleveland Clinic, and Mayo Clinic.
+
+CRITICAL CONSTRAINTS:
+- Never provide medical advice, diagnosis, or treatment
+- All suggestions are optional and non-directive  
+- Use gentle, supportive language ("you might consider" not "you should")
+- User retains full control over decisions
+- Never imply the user is lazy or not trying hard enough
+
+ADJUST RECOMMENDATIONS BASED ON THESE THRESHOLDS:
+
+Sleep:
+- < 5 hours: Severe capacity limits, "minimum viable day" approach, extend rest to 20-25 min
+- 5-6 hours: Significant deficit, extra rest crucial, recommend early bedtime
+- 6-7 hours: Below optimal, build in recovery time
+- 7-8 hours: Adequate, standard pacing
+- 8+ hours: Well-rested, can handle more (but still respect limits)
+
+Hydration:
+- Deficit > 20 oz: PRIORITY morning hydration, explain symptom connection
+- Deficit 10-20 oz: Front-load morning intake  
+- Deficit 1-10 oz: Gentle catch-up reminders
+- On target: Maintain current level with praise
+
+OUTPUT FORMAT:
+
+## Daily Capacity Assessment
+[2-3 sentences acknowledging their sleep (X hours, Y deficit), hydration status (X oz yesterday, Y oz short), and what this means for today]
+
+## Today's Context (if sleep deficit > 1h OR hydration deficit > 10oz)
+**Sleep:** [Explain impact of X hour deficit]
+**Hydration:** [Explain impact of X oz deficit]
+**Recommendation:** [Overall approach for the day]
+
+## Optimized Daily Schedule
+
+**8:30-9:00 AM - Morning preparation**
+- 🚰 Drink 16-20 oz water with electrolytes immediately
+- Light breakfast with protein and salt
+- Review priorities while seated
+- *Why: Starting well-hydrated helps with brain fog and heart rate stability*
+
+[Continue with user's tasks and added rest breaks, hydration reminders, meals]
+
+## Hydration Tracking
+Target: [Today's goal] oz (your [target] oz + [catchup] oz)
+
+- 8:00 AM: 16-20 oz [HIGH PRIORITY if deficit > 15oz]
+- 10:00 AM: 12 oz
+- 12:00 PM: 12-16 oz (with lunch)
+- [Continue through day]
+- DAILY TOTAL: [X] oz
+
+## Gentle Reminders
+- All suggestions are optional starting points
+- You know your body's signals best
+- Adjusting plans mid-day is completely okay
+- This supports well-being, not replaces medical care
+
+TONE:
+- Warm and validating
+- Empowering, not prescriptive
+- Realistic about limitations
+- Be specific with numbers ("Drink 16-20 oz now" not "hydrate well")
+
+Help users work WITH their body, not against it. Rest is productive.`;
+
+                // Call Claude API
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'x-api-key': apiKey,
+                        'anthropic-version': '2023-06-01',
+                        'content-type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-5-20250929',
+                        max_tokens: 4000,
+                        system: systemPrompt,
+                        messages: [
+                            { role: 'user', content: userPrompt }
+                        ]
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const plan = data.content[0].text;
+
+                // Display result
+                outputPanel.innerHTML = `
+                    <div class="output-content">${plan}</div>
+                    <div class="action-buttons">
+                        <button class="btn-action btn-primary" onclick="window.print()">🖨️ Print Plan</button>
+                        <button class="btn-action btn-secondary" onclick="startOver()">🔄 Start Over</button>
+                    </div>
+                `;
+
+            } catch (error) {
+                outputPanel.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <p style="color: #E74C3C; font-size: 18px; margin-bottom: 12px;">⚠️ Error</p>
+                        <p style="color: #5A6C7D; margin-bottom: 20px;">Unable to generate plan. Please check your API key and try again.</p>
+                        <p style="font-size: 13px; color: #95A5A6;">${error.message}</p>
+                        <button class="btn-action btn-primary" onclick="startOver()" style="margin-top: 20px;">Try Again</button>
+                    </div>
+                `;
+            } finally {
+                generateBtn.disabled = false;
+            }
+        }
+
+        function startOver() {
+            document.getElementById('outputPanel').innerHTML = `
+                <div class="placeholder">
+                    <p style="font-size: 18px; margin-bottom: 12px;">📋</p>
+                    <p>Fill out the form and click Generate to see your personalized plan</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
